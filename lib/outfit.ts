@@ -32,6 +32,14 @@ export function startingSlots(pool: Piece[]): Slot[] {
   return wanted.reduce<Slot[]>((slots, c) => addSlot(pool, slots, c), []);
 }
 
+/** Basic pieces the person has not added any of yet, to show as blank places in the outfit. */
+export function blankPlaces(items: Piece[], slots: Slot[]): Category[] {
+  const wearsDress = slots.some((s) => s.category === "dress");
+  return START.filter(
+    (c) => !items.some((i) => i.category === c) && !(wearsDress && (c === "top" || c === "bottom")),
+  );
+}
+
 /** Moves one slot to the next (1) or previous (-1) piece, going round at the ends. */
 export function step(pool: Piece[], slots: Slot[], index: number, by: 1 | -1): Slot[] {
   const options = choices(pool, slots, index);

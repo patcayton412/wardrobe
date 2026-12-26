@@ -29,6 +29,17 @@ export type Item = {
 export type Wardrobe = { id: string; name: string; kind: Kind; itemIds: string[] };
 export type Outfit = { id: string; name: string; wardrobe_id: string | null; itemIds: string[] };
 
+/** Finishes the sentence "Add …". */
+export const ADD_LABEL: Record<Category, string> = {
+  top: "Add a top",
+  bottom: "Add a bottom",
+  dress: "Add a dress or jumpsuit",
+  outerwear: "Add a jacket or coat",
+  shoes: "Add shoes",
+  bag: "Add a bag",
+  accessory: "Add an accessory",
+};
+
 export const categoryLabel = (id: Category) => CATEGORIES.find((c) => c.id === id)!.label;
 export const itemName = (item: Pick<Item, "name" | "category">) =>
   item.name || categoryLabel(item.category);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addSlot, canStep, fitToPool, shuffle, startingSlots, step } from "../lib/outfit.ts";
+import { addSlot, blankPlaces, canStep, fitToPool, shuffle, startingSlots, step } from "../lib/outfit.ts";
 import type { Category } from "../lib/types.ts";
 
 const piece = (id: string, category: Category) => ({ id, category });
@@ -46,4 +46,11 @@ test("switching wardrobe keeps shared pieces and replaces or drops the rest", ()
   const slots = addSlot(pool, startingSlots(pool), "accessory");
   const winter = [piece("t1", "top"), piece("b9", "bottom"), piece("s2", "shoes")];
   assert.deepEqual(ids(fitToPool(winter, slots)), ["t1", "b9", "s2"]);
+});
+
+test("blank places are the basics the person has none of, minus what a dress covers", () => {
+  assert.deepEqual(blankPlaces([], []), ["top", "bottom", "shoes"]);
+  assert.deepEqual(blankPlaces(pool, []), []);
+  const dress = [piece("d1", "dress")];
+  assert.deepEqual(blankPlaces(dress, startingSlots(dress)), ["shoes"]);
 });

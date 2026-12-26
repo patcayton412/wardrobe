@@ -1,16 +1,27 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { CATEGORIES, itemName, type Category, type Item } from "@/lib/types";
+import { ADD_LABEL, CATEGORIES, itemName, type Category, type Item } from "@/lib/types";
 import { useCloset } from "./closet";
 
 export function ItemPhoto({ item, alt = "" }: { item: Item; alt?: string }) {
   const { photo } = useCloset();
+  const url = photo(item.display_path);
   // eslint-disable-next-line @next/next/no-img-element
-  return <span className="frame"><img src={photo(item.display_path)} alt={alt} loading="lazy" /></span>;
+  return <span className="frame">{url && <img src={url} alt={alt} loading="lazy" />}</span>;
 }
 
-export function ItemGrid({ items }: { items: Item[] }) {
+/** An empty place for a type of clothing. It opens the Add page with that type chosen. */
+export function BlankTile({ category }: { category: Category }) {
+  return (
+    <Link className="piece blank" href={`/add?type=${category}`}>
+      <span className="frame"><span aria-hidden="true">+</span></span>
+      {ADD_LABEL[category]}
+    </Link>
+  );
+}
+
+export function ItemGrid({ items, blanks = [] }: { items: Item[]; blanks?: Category[] }) {
   return (
     <ul className="grid">
       {items.map((item) => (
@@ -21,6 +32,7 @@ export function ItemGrid({ items }: { items: Item[] }) {
           </Link>
         </li>
       ))}
+      {blanks.map((category) => <li key={category}><BlankTile category={category} /></li>)}
     </ul>
   );
 }

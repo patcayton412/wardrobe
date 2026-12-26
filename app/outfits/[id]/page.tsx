@@ -3,10 +3,10 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useCloset } from "@/components/closet";
 import { Board } from "@/components/outfit-board";
-import { check, DeleteButton, ItemPhoto, Missing, useAction } from "@/components/ui";
-import { addSlot, canStep, firstFree, fitToPool, shuffle, startingSlots, step, type Slot } from "@/lib/outfit";
+import { BlankTile, check, DeleteButton, ItemPhoto, Missing, useAction } from "@/components/ui";
+import { addSlot, blankPlaces, canStep, firstFree, fitToPool, shuffle, startingSlots, step, type Slot } from "@/lib/outfit";
 import { supabase } from "@/lib/supabase";
-import { CATEGORIES, itemName, type Item, type Outfit } from "@/lib/types";
+import { CATEGORIES, itemName, type Category, type Item, type Outfit } from "@/lib/types";
 
 export default function Page() {
   return <Suspense><OutfitPage /></Suspense>;
@@ -15,11 +15,10 @@ export default function Page() {
 /** /outfits/new makes an outfit. /outfits/<id> opens a saved one. */
 function OutfitPage() {
   const { id } = useParams<{ id: string }>();
-  const { outfits, items } = useCloset();
+  const { outfits } = useCloset();
   const [removing, setRemoving] = useState(false);
   const outfit = outfits.find((o) => o.id === id);
   if (id !== "new" && !outfit) return removing ? null : <Missing what="outfit" href="/outfits" label="See my outfits" />;
-  if (!items.length) return <Missing what="outfit" href="/add" label="Add clothes" />;
   return <Mixer key={id} outfit={outfit} onRemove={() => setRemoving(true)} />;
 }
 
@@ -46,6 +45,7 @@ function Mixer({ outfit, onRemove }: { outfit?: Outfit; onRemove: () => void }) 
       : startingSlots(pool),
   );
   const [name, setName] = useState(outfit?.name ?? "");
+  const blanks = blankPlaces(items, slots);
   const saving = useAction();
   const removal = useAction();
 
@@ -76,8 +76,9 @@ function Mixer({ outfit, onRemove }: { outfit?: Outfit; onRemove: () => void }) 
       </div>
       <div className="split">
         <div className="stack">
-          {slots.length > 0 ? (
-            <Board pieces={slots} render={(slot, index) => {
+          {slots.length + blanks.length > 0 ? (
+            <Board<Slot | { category: Category }> pieces={[...slots, ...blanks.map((category) => ({ category }))]} render={(slot, index) => {
+              if (!("itemId" in slot)) return <li key={slot.category}><BlankTile category={slot.category} /></li>;
               const item = items.find((i) => i.id === slot.itemId);
               if (!item) return null;
               const label = itemName(item);
@@ -105,7 +106,7 @@ function Mixer({ outfit, onRemove }: { outfit?: Outfit; onRemove: () => void }) 
           )}
         </div>
         <div className="stack" style={{ gap: "1.5rem" }}>
-          <fieldset>
+          {pool.length > 0 && <fieldset>
             <legend>Add a piece</legend>
             <div className="row">
               {CATEGORIES.filter((c) => pool.some((i) => i.category === c.id)).map((c) => (
@@ -113,7 +114,7 @@ function Mixer({ outfit, onRemove }: { outfit?: Outfit; onRemove: () => void }) 
                   onClick={() => setSlots(addSlot(pool, slots, c.id))}>{c.label}</button>
               ))}
             </div>
-          </fieldset>
+          </fieldset>}
           {wardrobes.length > 0 && (
             <label className="stack">Choose from
               <select value={wardrobeId} onChange={(e) => {
