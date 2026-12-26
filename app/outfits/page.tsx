@@ -9,10 +9,8 @@ export default function Outfits() {
     return (
       <div className="empty">
         <h1>No outfits yet</h1>
-        <p>{items.length ? "Flip through your clothes piece by piece, or shuffle them, and save what works." : "Add a few clothes first, then mix and match them here."}</p>
-        {items.length
-          ? <Link className="button primary" href="/outfits/new">Make an outfit</Link>
-          : <Link className="button primary" href="/add">Add clothes</Link>}
+        <p>{items.length ? "Flip through your clothes piece by piece, or shuffle them, and save what works." : "Fill the blank spots with your own clothes, then mix and match them."}</p>
+        <Link className="button primary" href="/outfits/new">Make an outfit</Link>
       </div>
     );
   }

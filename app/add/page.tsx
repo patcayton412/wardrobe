@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useCloset } from "@/components/closet";
 import { addItem, preparePhoto, requestFlat } from "@/lib/photos";
 import { CATEGORIES, type Category } from "@/lib/types";
@@ -17,7 +18,13 @@ type Draft = {
   error?: string;
 };
 
-export default function Add() {
+export default function Page() {
+  return <Suspense><Add /></Suspense>;
+}
+
+function Add() {
+  const asked = useSearchParams().get("type");
+  const startType = CATEGORIES.find((c) => c.id === asked)?.id ?? "";
   const { user, refresh } = useCloset();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [flat, setFlat] = useState(true);
@@ -38,7 +45,7 @@ export default function Add() {
         const photo = await preparePhoto(file);
         const preview = URL.createObjectURL(photo);
         previews.current.push(preview);
-        setDrafts((all) => [...all, { key: crypto.randomUUID(), photo, preview, name: "", category: "" }]);
+        setDrafts((all) => [...all, { key: crypto.randomUUID(), photo, preview, name: "", category: drafts.length ? "" : startType }]);
       } catch (e) {
         setMessage(`${file.name}: ${(e as Error).message}`);
       }
